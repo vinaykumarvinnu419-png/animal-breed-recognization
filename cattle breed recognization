@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Animal Breed Recognition</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.8.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.0"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem;
+      text-align: center;
+    }
+    img {
+      max-width: 300px;
+      margin-top: 1rem;
+    }
+    #predictions {
+      margin-top: 1rem;
+      font-size: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Animal Breed Recognition</h1>
+  <input type="file" id="imageUpload" accept="image/*" />
+  <div>
+    <img id="image" src="" alt="Uploaded Image" />
+  </div>
+  <div id="predictions"></div>
+
+  <script>
+    let net;
+    const imageElement = document.getElementById('image');
+    const predictionsElement = document.getElementById('predictions');
+    const imageUpload = document.getElementById('imageUpload');
+
+    async function app() {
+      predictionsElement.innerText = 'Loading model...';
+      net = await mobilenet.load();
+      predictionsElement.innerText = 'Model loaded. Upload an image to recognize animal breed.';
+    }
+
+    imageUpload.addEventListener('change', async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        imageElement.src = e.target.result;
+        predictionsElement.innerText = 'Classifying...';
+      };
+      reader.readAsDataURL(file);
+
+      imageElement.onload = async () => {
+        const predictions = await net.classify(imageElement);
+        predictionsElement.innerHTML = '<b>Predictions:</b><br/>' + predictions.map(p => 
+          `${p.className} - ${(p.probability * 100).toFixed(2)}%`
+        ).join('<br/>');
+      };
+    });
+
+    app();
+  </script>
+</body>
+</html>
